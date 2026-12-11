@@ -654,11 +654,11 @@ canvas{display:block}
 
 /* ── 전투 상단 진행 바 ── */
 .b-top{position:relative}
-.b-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:rgba(255,255,255,.07);overflow:hidden;z-index:2}
+.b-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:rgba(255,255,255,.07);z-index:2}
 .b-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a5cff,#f5c96a);box-shadow:0 0 8px rgba(245,201,106,.8);transition:width .45s var(--ease)}
 .b-prog b{position:absolute;right:8px;top:-11px;font-size:8.5px;letter-spacing:1px;color:#c9b6e8;text-shadow:0 1px 3px #000;font-weight:800}
 .b-prog.boss i{background:linear-gradient(90deg,#ff2a4a,#ffb03a);box-shadow:0 0 10px rgba(255,58,90,.9)}
-.icobtn.guide{font-size:14px}
+.icobtn.gdbtn{font-size:14px}
 #btnSpeed.onFast{color:#ffe9a8;border-color:rgba(255,196,77,.55);box-shadow:0 0 10px rgba(255,196,77,.3)}
 
 /* ── 상태 칩 / 콤보 힌트 ── */
@@ -737,7 +737,7 @@ canvas{display:block}
   .status-strip .schip{font-size:9px;padding:2px 5px}
   .combo-hint{font-size:9.5px;max-width:58%}
   .b-prog b{display:none}
-  .icobtn.guide{font-size:12px}
+  .icobtn.gdbtn{font-size:12px}
   .stars3 i{width:26px;height:26px;font-size:21px}
 }
 @media (max-width:360px){
@@ -814,7 +814,7 @@ canvas{display:block}
     <div class="b-top">
       <button class="icobtn" id="btnQuit">✕</button>
       <div class="bt"><b id="bTitle">1-1 시작의 초원</b><span id="bSub">스테이지</span></div>
-      <button class="icobtn guide" id="btnGuide" title="상성·콤보 가이드">📖</button>
+      <button class="icobtn gdbtn" id="btnGuide" title="상성·콤보 가이드">📖</button>
       <button class="icobtn" id="btnSpeed">1×</button>
       <button class="icobtn" id="btnAuto">AUTO</button>
       <button class="icobtn" id="btnMute">🔊</button>
