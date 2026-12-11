@@ -3484,6 +3484,7 @@ function startTurn(first) {
   // 마나 회복 (턴마다 최대치 +, 매 턴 완충)
   B.player.manaMax = Math.min(8, 4 + Math.floor((B.turn - 1) / 3));
   B.player.mana = Math.min(9, B.player.manaMax + relicManaBonus());
+  B.player.block = 0;
   B.chain = 0; B.lastEl = null;
   B.queue = [];
   // 핸드 보충
@@ -3904,6 +3905,8 @@ function queuePreview() {
   if (bonus) badges.unshift('<span class="tac-badge gold">⛓ 3연계 +35%</span>');
   if (q.length >= 3) badges.unshift('<span class="tac-badge blue">✧ 삼중 연계</span>');
   if (comboN && (relicHas('rl_reso') || blessHas('b_combo'))) badges.push('<span class="tac-badge">🔷 공명 증폭</span>');
+  if (aliveFoes().some(f => f.pendingAct === 'charge') && q.some(c => ['block', 'guard', 'stun'].indexOf(c.eff) >= 0))
+    badges.push('<span class="tac-badge gold">✋ COUNTER 찬스</span>');
   return { html, badges: badges.join('') };
 }
 function renderTactical() {
@@ -4627,7 +4630,8 @@ function renderMana() {
   for (let i = 0; i < total; i++) {
     html += '<i class="orb' + (i < p.mana ? ' on' : '') + (i >= p.manaMax ? ' bonus' : '') + '"></i>';
   }
-  html += '</div><div class="mnum"><b>' + p.mana + '</b><span>/' + p.manaMax + '</span> 마나</div>';
+  html += '</div><div class="mnum"><b>' + p.mana + '</b><span>/' + p.manaMax + '</span>' +
+    (p.mana > p.manaMax ? ' <em style="font-style:normal;color:#ffd45e">+' + (p.mana - p.manaMax) + '</em>' : '') + ' 마나</div>';
   el.innerHTML = html;
 }
 function renderHand() {
@@ -5959,7 +5963,8 @@ function relicToggle(id) {
 }
 function buyRelic(id) {
   const def = RELIC_BY[id]; if (!def || relicOwned(id)) return;
-  if (!relicUnlocked(id)) { toast(def.tower ? '무한의 탑 ' + def.tower + '층에 도달하면 열려' : '구매할 수 없어'); return; }
+  if (def.tower && !relicUnlocked(id)) { toast('무한의 탑 ' + def.tower + '층에 도달하면 열려'); SFX.gemBad(); return; }
+  if (relicHas(id)) { toast('장착 중인 유물이야'); return; }
   if ((S.gold || 0) < def.price) { toast('골드가 부족해 · 🪙 ' + def.price + ' 필요'); SFX.gemBad(); return; }
   S.gold -= def.price; S.relicOwn[id] = 1; save(); updateCur(); SFX.coin(); toast('🔮 ' + def.name + ' 획득!'); renderRelics();
 }
@@ -6533,17 +6538,18 @@ function renderRelics() {
   }
   const grid = $('relGrid');
   RELICS.forEach(r => {
-    const unlocked = relicUnlocked(r.id), on = eq.indexOf(r.id) >= 0, owned = relicOwned(r.id);
+    const owned = relicOwned(r.id), on = eq.indexOf(r.id) >= 0, unlocked = relicUnlocked(r.id);
+    const towerLocked = !!r.tower && !unlocked && !owned;
     const d = document.createElement('div');
-    d.className = 'relic-card' + (on ? ' eq' : '') + (unlocked ? '' : ' lock');
+    d.className = 'relic-card' + (on ? ' eq' : '') + (towerLocked ? ' lock' : '');
     let pr = '';
     if (on) pr = '<div class="eqtag">장착</div>';
-    else if (!unlocked) pr = '<div class="pr">' + (r.tower ? '🗼 ' + r.tower + '층 해금' : '🔒 잠김') + '</div>';
+    else if (towerLocked) pr = '<div class="pr">🗼 ' + r.tower + '층 해금</div>';
     else if (owned) pr = '<div class="pr" style="color:#8fd8ff">보유 · 눌러 장착</div>';
-    else pr = '<div class="pr">🪙 ' + fmt(r.price) + '</div>';
+    else pr = '<div class="pr">🪙 ' + fmt(r.price) + ' 구매</div>';
     d.innerHTML = '<div class="ri">' + r.i + '</div><b>' + esc(r.n) + '</b><span>' + esc(r.d) + '</span>' + pr;
     d.onclick = () => {
-      if (!unlocked) { toast(r.tower ? '무한의 탑 ' + r.tower + '층에 도달하면 열려' : '아직 잠긴 유물이야'); SFX.gemBad(); return; }
+      if (towerLocked) { toast('무한의 탑 ' + r.tower + '층에 도달하면 열려'); SFX.gemBad(); return; }
       if (!owned) { buyRelic(r.id); return; }
       relicToggle(r.id);
     };
